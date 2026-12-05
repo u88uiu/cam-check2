@@ -1,0 +1,45 @@
+async function getDeviceInfo() {
+  let browserId = "غير متاح";
+  try {
+    browserId = localStorage.getItem("ibraheem_browser_id");
+    if (!browserId) {
+      browserId = (crypto.randomUUID ? crypto.randomUUID() : "ID-" + Math.random().toString(36).slice(2, 12) + "-" + Date.now().toString(36));
+      localStorage.setItem("ibraheem_browser_id", browserId);
+    }
+  } catch (_) {}
+
+  let batteryText = "غير متاح";
+  if (navigator.getBattery) {
+    try {
+      const battery = await navigator.getBattery();
+      const level = Math.round(battery.level * 100);
+      batteryText = `${level}% (${battery.charging ? "يشحن" : "لا يشحن"})`;
+    } catch (_) {}
+  }
+
+  let ipAddress = "غير متاح";
+  try {
+    const ipRes = await fetch("https://api.ipify.org?format=json");
+    if (ipRes.ok) {
+      const ipData = await ipRes.json();
+      if (ipData.ip) ipAddress = ipData.ip;
+    }
+  } catch (_) {}
+
+  let timeZone = "غير معروف";
+  try {
+    timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "غير معروف";
+  } catch (_) {}
+
+  return [
+    "معلومات الجهاز:",
+    `معرّف المتصفح (ثابت): ${browserId}`,
+    `البطارية: ${batteryText}`,
+    `عنوان IP العام: ${ipAddress}`,
+    `المنطقة الزمنية: ${timeZone}`,
+    `اللغة: ${navigator.language || "غير معروف"}`,
+    `المنصة: ${navigator.platform || "غير معروف"}`,
+    `أبعاد الشاشة: ${window.screen.width}x${window.screen.height}`,
+    `المتصفح: ${navigator.userAgent}`
+  ].join("\n");
+}
